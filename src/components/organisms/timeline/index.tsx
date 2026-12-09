@@ -30,6 +30,7 @@ import AlertIcon from "../../fundamentals/icons/alert-icon"
 import BackIcon from "../../fundamentals/icons/back-icon"
 import RefreshIcon from "../../fundamentals/icons/refresh-icon"
 import SendIcon from "../../fundamentals/icons/send-icon"
+import TruckIcon from "../../fundamentals/icons/truck-icon"
 import Actionables, { ActionType } from "../../molecules/actionables"
 import NoteInput from "../../molecules/note-input"
 import Claim from "../../molecules/timeline-events/claim"
@@ -88,6 +89,32 @@ const Timeline: React.FC<TimelineProps> = ({ orderId }) => {
           notification("Error", "There is problem when sending order confirmation email", "error")
         }
 
+      },
+    },
+    {
+      icon: <TruckIcon size={20} />,
+      label: "Send shipping confirmation",
+      disabled: !order?.fulfillments?.some((f) => f.shipped_at),
+      onClick: async () => {
+        try {
+          const data = await client.admin.orders.client.request(
+            "POST",
+            "/admin/send-shipping-confirmation/" + orderId
+          )
+          notification(
+            "Success",
+            "Shipping confirmation sent to " + data.sent_to,
+            "success"
+          )
+        } catch (error) {
+          console.error(error)
+          notification(
+            "Error",
+            (error as any)?.response?.data?.message ||
+              "There is problem when sending shipping confirmation email",
+            "error"
+          )
+        }
       },
     },
     {
